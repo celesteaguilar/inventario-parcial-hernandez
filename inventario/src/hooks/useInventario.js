@@ -55,7 +55,41 @@ export function useInventario() {
         }
     };
 
-    const cambiar = () => {};
+    const cambiar = async (id, delta) => {
+        try {
+            setError('');
+
+            const item = items.find(p => p.id === id);
+
+            if (!item) return;
+
+            const cantidad = Math.max(
+                0, Number(item.cantidad) + delta
+            );
+
+            const res = await fetch(`${URL}${id}/`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ cantidad })
+            });
+
+            if (!res.ok) {
+                throw new Error('Error al actualizar cantidad');
+            }
+
+            const actualizado = await res.json();
+
+            setItems(prev => prev.map(p =>
+                p.id === id ? actualizado : p
+            ));
+
+        } catch (e) {
+            setError(e.message);
+        }
+    };
+
     const eliminar = () => {};
 
     const total = items.reduce(
