@@ -4,17 +4,20 @@ import { useInventario } from '../hooks/useInventario';
 export default function Inventario() {
     const {
         items, agregar, cambiar,
-        eliminar, vaciar, total
+        eliminar, total, cargando, error
     } = useInventario();
 
     const [nombre, setNombre] = useState('');
     const [cantidad, setCantidad] = useState(1);
 
-    function guardar(e) {
+    async function guardar(e) {
         e.preventDefault();
-        agregar(nombre, Number(cantidad));
-        setNombre('');
-        setCantidad(1);
+        const resultado = await agregar(nombre, Number(cantidad));
+
+        if (resultado !== false) {
+            setNombre('');
+            setCantidad(1);
+        }
     }
 
     return (
@@ -27,11 +30,22 @@ export default function Inventario() {
                 Sistema de mantenimiento de productos
             </p>
 
+            {cargando && (
+                <div className="alert alert-info">
+                    Cargando...
+                </div>
+            )}
+
+            {error && (
+                <div className="alert alert-danger">
+                    {error}
+                </div>
+            )}
+
             <div className="card shadow-sm p-4 mb-4">
                 <h4>Agregar producto</h4>
 
-                <form onSubmit={guardar}
-                      className="row g-3">
+                <form onSubmit={guardar} className="row g-3">
 
                     <div className="col-md-6">
                         <input
@@ -63,6 +77,7 @@ export default function Inventario() {
                             Agregar
                         </button>
                     </div>
+
                 </form>
             </div>
 
@@ -83,9 +98,11 @@ export default function Inventario() {
                             <tr key={item.id}>
                                 <td>{item.nombre}</td>
                                 <td>{item.cantidad}</td>
+
                                 <td>
                                     <button
                                         className="btn btn-warning btn-sm me-2"
+                                        disabled={item.cantidad <= 0}
                                         onClick={() =>
                                             cambiar(item.id, -1)
                                         }
@@ -112,12 +129,6 @@ export default function Inventario() {
 
                 <h5>Total de unidades: {total}</h5>
 
-                <button
-                    className="btn btn-outline-danger mt-3"
-                    onClick={vaciar}
-                >
-                    Vaciar inventario
-                </button>
             </div>
 
             <footer className="text-center text-secondary mt-4">

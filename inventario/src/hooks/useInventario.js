@@ -1,67 +1,40 @@
 import { useState, useEffect } from 'react';
+
 const API = import.meta.env.VITE_API_URL;
+const URL = `${API}/api/productos/`;
 
 export function useInventario() {
-    const [items, setItems] = useState(() => {
-        return JSON.parse(
-            localStorage.getItem('inventario') || '[]'
-        );
-    });
+    const [items, setItems] = useState([]);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState('');
 
     useEffect(() => {
-        localStorage.setItem(
-            'inventario',
-            JSON.stringify(items)
-        );
-    }, [items]);
-
-    function agregar(nombre, cantidad) {
-        setItems(prev => [
-            ...prev,
-            {
-                id: Date.now(),
-                nombre,
-                cantidad: Number(cantidad)
+        async function cargar() {
+            try {
+                const res = await fetch(URL);
+                if (!res.ok) {
+                    throw new Error('Error al cargar productos');
+                }
+                setItems(await res.json());
+            } catch (e) {
+                setError(e.message);
+            } finally {
+                setCargando(false);
             }
-        ]);
-    }
+        }
+        cargar();
+    }, []);
 
-    function cambiar(id, diferencia) {
-        setItems(prev =>
-            prev.map(item =>
-                item.id === id
-                    ? {
-                        ...item,
-                        cantidad: Math.max(
-                            0,
-                            item.cantidad + diferencia
-                        )
-                    }
-                    : item
-            )
-        );
-    }
-
-    function eliminar(id) {
-        setItems(prev =>
-            prev.filter(item => item.id !== id)
-        );
-    }
-
-    function vaciar() {
-        setItems([]);
-    }
+    const agregar = () => {};
+    const cambiar = () => {};
+    const eliminar = () => {};
 
     const total = items.reduce(
-        (suma, item) => suma + item.cantidad, 0
+        (suma, item) => suma + Number(item.cantidad), 0
     );
 
     return {
-        items,
-        agregar,
-        cambiar,
-        eliminar,
-        vaciar,
-        total
+        items, agregar, cambiar, eliminar,
+        total, cargando, error
     };
 }
