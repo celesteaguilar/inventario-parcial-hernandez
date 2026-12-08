@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+const API = import.meta.env.VITE_API_URL;
 
 export function useInventario() {
     const [items, setItems] = useState(() => {
