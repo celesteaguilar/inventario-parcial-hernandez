@@ -25,7 +25,36 @@ export function useInventario() {
         cargar();
     }, []);
 
-    const agregar = () => {};
+    const agregar = async (nombre, cantidad) => {
+        try {
+            setError('');
+
+            const res = await fetch(URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    nombre: nombre.trim(),
+                    cantidad: Number(cantidad),
+                    precio: '0.00',
+                    unidad: 'unidad'
+                })
+            });
+
+            if (!res.ok) {
+                throw new Error('Error al agregar producto');
+            }
+
+            const nuevo = await res.json();
+
+            setItems(prev => [...prev, nuevo]);
+
+        } catch (e) {
+            setError(e.message);
+        }
+    };
+
     const cambiar = () => {};
     const eliminar = () => {};
 
