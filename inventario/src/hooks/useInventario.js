@@ -90,7 +90,28 @@ export function useInventario() {
         }
     };
 
-    const eliminar = () => {};
+    const eliminar = async (id) => {
+    if (!window.confirm('¿Deseas eliminar este producto?')) {
+        return;
+    }
+
+    try {
+        setError('');
+
+        const res = await fetch(`${URL}${id}/`, {
+            method: 'DELETE'
+        });
+
+        if (!res.ok) {
+            throw new Error('Error al eliminar producto');
+        }
+
+        setItems(prev => prev.filter(p => p.id !== id));
+
+    } catch (e) {
+        setError(e.message);
+    }
+};
 
     const total = items.reduce(
         (suma, item) => suma + Number(item.cantidad), 0
